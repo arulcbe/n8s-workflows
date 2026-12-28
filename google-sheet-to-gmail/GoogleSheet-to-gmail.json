@@ -1,0 +1,180 @@
+{
+  "name": "GoogleSheet-to-gmail",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "df6a54d3-7f99-4f3c-a39b-c9d019bb5bbc",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1zidAPw1KCzlmjirbNM8iScfocW8SBjdoybRxpI3ZufA",
+          "mode": "list",
+          "cachedResultName": "Student-Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zidAPw1KCzlmjirbNM8iScfocW8SBjdoybRxpI3ZufA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zidAPw1KCzlmjirbNM8iScfocW8SBjdoybRxpI3ZufA/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "30c4d551-20c2-4991-a3d1-cd2303aed18e",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PqvSeEkP8C9yB61F",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b18391cb-6fd4-4f14-87eb-ffd5b30f2bb7",
+              "name": "Name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "57a19207-651a-42cd-bfc5-b45db64baba8",
+              "name": "Course",
+              "value": "={{ $json.course }}",
+              "type": "string"
+            },
+            {
+              "id": "edf3a388-eb1e-44be-997f-13efd29deb0e",
+              "name": "Status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "1c1c4946-8170-460a-b1c9-5676084a5472",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "arulcbet@gmail.com",
+        "subject": "Data Summary from Google Sheet",
+        "message": "=<p>Hi,</p>\n<p>Here is the latest data from the sheet:</p>\n{{ $json.summary }}\n<p>Regards,<br>Your Automation Bot</p>\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        896,
+        0
+      ],
+      "id": "97587f15-1e6d-43d3-854f-ed774150bd72",
+      "name": "Send a message",
+      "webhookId": "53b07675-1d1b-4178-83c5-ae1be41f5cff",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "8VlgqxO1NHhN0zt7",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst rows = items.map(item => {\n  const { Name, Course, Status } = item.json;\n  return `<tr>\n    <td style=\"padding: 6px 12px; border: 1px solid #ddd;\">${Name}</td>\n    <td style=\"padding: 6px 12px; border: 1px solid #ddd;\">${Course}</td>\n    <td style=\"padding: 6px 12px; border: 1px solid #ddd;\">${Status}</td>\n  </tr>`;\n}).join('');\n\nconst html = `\n  <table style=\"border-collapse: collapse; width: 100%;\">\n    <thead>\n      <tr style=\"background-color: #f4f4f4;\">\n        <th style=\"padding: 8px 12px; border: 1px solid #ddd; text-align: left;\">Name</th>\n        <th style=\"padding: 8px 12px; border: 1px solid #ddd; text-align: left;\">Course</th>\n        <th style=\"padding: 8px 12px; border: 1px solid #ddd; text-align: left;\">Status</th>\n      </tr>\n    </thead>\n    <tbody>${rows}</tbody>\n  </table>\n`;\n\nreturn [{ json: { summary: html } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "f4e65277-9ca7-4b8b-9dc3-fa91ce2e9446",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2960ec67-48f4-40cb-b34a-c0dd5ce2a477",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c583c96684df64e2838af06243aa49dee275e03d7cad9ab7df74034e306e86a9"
+  },
+  "nodeGroups": [],
+  "id": "AtnIIp0SigGDjuzk",
+  "tags": []
+}
